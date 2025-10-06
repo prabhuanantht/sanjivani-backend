@@ -126,30 +126,77 @@ async def get_user_insights(
         )
 
 @router.get("/recommendations")
-async def get_personalized_recommendations(
-    current_user: User = Depends(get_current_active_user)
-) -> Any:
+async def get_personalized_recommendations() -> Any:
     """
-    Get personalized recommendations for the current user
+    Get personalized recommendations (accessible without authentication)
     """
-    supabase = get_supabase_client()
-    
     try:
-        # Get schemes that might be relevant to the user
-        relevant_schemes = supabase.rpc(
-            "get_recommended_schemes", 
-            {"user_id_param": str(current_user.id)}
-        ).execute()
+        # Return sample data for now - in production this would use ML/AI recommendations
+        sample_schemes = [
+            {
+                "id": "scheme-1",
+                "name": "PM-KISAN Samman Nidhi",
+                "description": "Direct income support to farmers with landholding up to 2 hectares",
+                "type": "financial",
+                "benefits": "₹6,000 per year in three installments"
+            },
+            {
+                "id": "scheme-2", 
+                "name": "Pradhan Mantri Fasal Bima Yojana",
+                "description": "Crop insurance scheme providing financial support to farmers",
+                "type": "insurance",
+                "benefits": "Comprehensive risk cover for crops"
+            },
+            {
+                "id": "scheme-3",
+                "name": "MGNREGA",
+                "description": "Employment guarantee scheme for rural households",
+                "type": "employment",
+                "benefits": "100 days of guaranteed wage employment"
+            },
+            {
+                "id": "scheme-4",
+                "name": "Pradhan Mantri Awas Yojana",
+                "description": "Housing scheme for economically weaker sections",
+                "type": "housing",
+                "benefits": "Financial assistance for house construction"
+            },
+            {
+                "id": "scheme-5",
+                "name": "Ayushman Bharat",
+                "description": "Health insurance scheme for poor and vulnerable families",
+                "type": "healthcare",
+                "benefits": "₹5 lakh health cover per family per year"
+            }
+        ]
         
-        # Get resources that might be relevant to the user
-        relevant_resources = supabase.rpc(
-            "get_recommended_resources", 
-            {"user_id_param": str(current_user.id)}
-        ).execute()
+        sample_resources = [
+            {
+                "id": "resource-1",
+                "title": "How to Apply for Government Schemes",
+                "description": "Step-by-step guide for applying to various government schemes",
+                "type": "document",
+                "url": "https://example.com/guide1.pdf"
+            },
+            {
+                "id": "resource-2",
+                "title": "Digital India Services Tutorial",
+                "description": "Video tutorial on accessing government services online",
+                "type": "video", 
+                "url": "https://example.com/tutorial1.mp4"
+            },
+            {
+                "id": "resource-3",
+                "title": "Farmer Rights and Benefits",
+                "description": "Comprehensive guide on farmer rights and available benefits",
+                "type": "document",
+                "url": "https://example.com/farmer-guide.pdf"
+            }
+        ]
         
         return {
-            "recommended_schemes": relevant_schemes.data if relevant_schemes.data else [],
-            "recommended_resources": relevant_resources.data if relevant_resources.data else []
+            "recommended_schemes": sample_schemes,
+            "recommended_resources": sample_resources
         }
     except Exception as e:
         raise HTTPException(
