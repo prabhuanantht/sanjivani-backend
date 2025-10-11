@@ -17,3 +17,10 @@ google-cloud-aiplatform==1.36.0
 pydantic-settings
 email-validator
 google-generativeai
+pytesseract==0.3.10
+Pillow==10.4.0
+opencv-python==4.10.0.84
+numpy==1.26.4
+scikit-image==0.24.0
+fuzzywuzzy==0.18.0
+python-Levenshtein==0.25.1

@@ -1,8 +1,9 @@
 from pydantic import BaseModel, EmailStr, Field, HttpUrl
 from typing import Optional, List, Dict, Any
-from datetime import datetime
+from datetime import datetime, date
 from uuid import UUID
 from enum import Enum
+from decimal import Decimal
 
 # Auth schemas
 class Token(BaseModel):
@@ -210,3 +211,271 @@ class QueryInDB(QueryBase):
 
 class Query(QueryInDB):
     pass
+
+# Patta Document schemas
+class PattaStatus(str, Enum):
+    PENDING = "pending"
+    PROCESSING = "processing"
+    EXTRACTED = "extracted"
+    VALIDATED = "validated"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+class ValidationStatus(str, Enum):
+    PENDING = "pending"
+    MANUAL_REVIEW = "manual_review"
+    VALIDATED = "validated"
+    CORRECTED = "corrected"
+
+class LandType(str, Enum):
+    AGRICULTURAL = "agricultural"
+    NON_AGRICULTURAL = "non_agricultural"
+    FOREST = "forest"
+    RESIDENTIAL = "residential"
+    COMMERCIAL = "commercial"
+    INDUSTRIAL = "industrial"
+    OTHER = "other"
+
+class LandClassification(str, Enum):
+    WET = "wet"
+    DRY = "dry"
+    GARDEN = "garden"
+    ORCHARD = "orchard"
+    WASTELAND = "wasteland"
+    FALLOW = "fallow"
+    OTHER = "other"
+
+class TenureType(str, Enum):
+    OWNERSHIP = "ownership"
+    LEASE = "lease"
+    RIGHTS = "rights"
+    OCCUPANCY = "occupancy"
+    JOINT = "joint"
+    OTHER = "other"
+
+class PattaCoordinates(BaseModel):
+    polygon: Optional[Dict[str, Any]] = None
+    bounds: Optional[Dict[str, Any]] = None
+    points: Optional[List[Dict[str, float]]] = None
+
+class OCRExtractionData(BaseModel):
+    raw_text: str
+    structured_data: Dict[str, Any]
+    bounding_boxes: Optional[Dict[str, Any]] = None
+    confidence_scores: Optional[Dict[str, float]] = None
+
+class PattaRecordBase(BaseModel):
+    # Document metadata
+    document_number: Optional[str] = None
+    survey_number: Optional[str] = None
+    sub_division: Optional[str] = None
+    village_name: Optional[str] = None
+    taluka: Optional[str] = None
+    district: Optional[str] = None
+    state: Optional[str] = None
+    
+    # Land details
+    land_type: Optional[LandType] = None
+    land_classification: Optional[LandClassification] = None
+    total_area_acres: Optional[Decimal] = None
+    total_area_hectares: Optional[Decimal] = None
+    cultivable_area_acres: Optional[Decimal] = None
+    non_cultivable_area_acres: Optional[Decimal] = None
+    
+    # Owner details
+    owner_name: Optional[str] = None
+    father_name: Optional[str] = None
+    owner_address: Optional[str] = None
+    owner_caste: Optional[str] = None
+    owner_occupation: Optional[str] = None
+    
+    # Coordinates and spatial data
+    coordinates: Optional[PattaCoordinates] = None
+    
+    # Rights and tenure details
+    tenure_type: Optional[TenureType] = None
+    tenure_period: Optional[str] = None
+    rights_description: Optional[str] = None
+    restrictions: Optional[str] = None
+    
+    # Revenue details
+    revenue_survey_number: Optional[str] = None
+    khata_number: Optional[str] = None
+    khatauni_number: Optional[str] = None
+    assessment_number: Optional[str] = None
+    annual_revenue: Optional[Decimal] = None
+    
+    # Additional metadata
+    document_date: Optional[date] = None
+    registration_date: Optional[date] = None
+    last_updated_date: Optional[date] = None
+    remarks: Optional[str] = None
+    tags: Optional[List[str]] = []
+
+class PattaRecordCreate(PattaRecordBase):
+    # Document processing metadata
+    original_document_url: Optional[str] = None
+    processed_image_url: Optional[str] = None
+    ocr_text: Optional[str] = None
+    ocr_language: Optional[str] = None
+    ocr_confidence: Optional[Decimal] = None
+    extraction_metadata: Optional[Dict[str, Any]] = None
+    
+    # Validation and status
+    status: PattaStatus = PattaStatus.PENDING
+    validation_status: ValidationStatus = ValidationStatus.PENDING
+    validation_notes: Optional[str] = None
+    manually_corrected_fields: Optional[List[str]] = []
+
+class PattaRecordUpdate(BaseModel):
+    # All fields from base as optional for updates
+    document_number: Optional[str] = None
+    survey_number: Optional[str] = None
+    sub_division: Optional[str] = None
+    village_name: Optional[str] = None
+    taluka: Optional[str] = None
+    district: Optional[str] = None
+    state: Optional[str] = None
+    
+    land_type: Optional[LandType] = None
+    land_classification: Optional[LandClassification] = None
+    total_area_acres: Optional[Decimal] = None
+    total_area_hectares: Optional[Decimal] = None
+    cultivable_area_acres: Optional[Decimal] = None
+    non_cultivable_area_acres: Optional[Decimal] = None
+    
+    owner_name: Optional[str] = None
+    father_name: Optional[str] = None
+    owner_address: Optional[str] = None
+    owner_caste: Optional[str] = None
+    owner_occupation: Optional[str] = None
+    
+    coordinates: Optional[PattaCoordinates] = None
+    
+    tenure_type: Optional[TenureType] = None
+    tenure_period: Optional[str] = None
+    rights_description: Optional[str] = None
+    restrictions: Optional[str] = None
+    
+    revenue_survey_number: Optional[str] = None
+    khata_number: Optional[str] = None
+    khatauni_number: Optional[str] = None
+    assessment_number: Optional[str] = None
+    annual_revenue: Optional[Decimal] = None
+    
+    document_date: Optional[date] = None
+    registration_date: Optional[date] = None
+    last_updated_date: Optional[date] = None
+    remarks: Optional[str] = None
+    tags: Optional[List[str]] = None
+    
+    status: Optional[PattaStatus] = None
+    validation_status: Optional[ValidationStatus] = None
+    validation_notes: Optional[str] = None
+    manually_corrected_fields: Optional[List[str]] = None
+
+class PattaRecordInDB(PattaRecordBase):
+    id: UUID
+    
+    # Document processing metadata
+    original_document_url: Optional[str] = None
+    processed_image_url: Optional[str] = None
+    ocr_text: Optional[str] = None
+    ocr_language: Optional[str] = None
+    ocr_confidence: Optional[Decimal] = None
+    extraction_metadata: Optional[Dict[str, Any]] = None
+    
+    # Validation and status
+    status: PattaStatus
+    validation_status: ValidationStatus
+    validation_notes: Optional[str] = None
+    manually_corrected_fields: Optional[List[str]] = []
+    
+    # System metadata
+    created_by: Optional[UUID] = None
+    updated_by: Optional[UUID] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+class PattaRecord(PattaRecordInDB):
+    pass
+
+# OCR Processing schemas
+class OCRLanguage(str, Enum):
+    ENGLISH = "eng"
+    HINDI = "hin"
+    TELUGU = "tel"
+    TAMIL = "tam"
+    KANNADA = "kan"
+    MALAYALAM = "mal"
+    GUJARATI = "guj"
+    MARATHI = "mar"
+    BENGALI = "ben"
+    PUNJABI = "pan"
+    ORIYA = "ori"
+    ASSAMESE = "asm"
+
+class OCRProcessingMode(str, Enum):
+    DOCUMENT = "document"
+    HANDWRITTEN = "handwritten"
+    MIXED = "mixed"
+
+class OCRProcessRequest(BaseModel):
+    image_data: str  # Base64 encoded image
+    language: OCRLanguage = OCRLanguage.ENGLISH
+    processing_mode: OCRProcessingMode = OCRProcessingMode.DOCUMENT
+    enhance_image: bool = True
+
+class OCRProcessResponse(BaseModel):
+    extracted_text: str
+    structured_data: Dict[str, Any]
+    confidence_score: float
+    processing_time: float
+    bounding_boxes: Optional[Dict[str, Any]] = None
+    suggested_corrections: Optional[Dict[str, str]] = None
+
+class PattaOCRExtractionBase(BaseModel):
+    patta_record_id: UUID
+    ocr_engine: str
+    language_code: OCRLanguage
+    processing_mode: Optional[OCRProcessingMode] = None
+    raw_text: str
+    structured_data: Dict[str, Any]
+    bounding_boxes: Optional[Dict[str, Any]] = None
+    confidence_scores: Optional[Dict[str, float]] = None
+    processing_time_seconds: Optional[Decimal] = None
+    image_preprocessing_applied: Optional[List[str]] = []
+    errors_encountered: Optional[List[str]] = []
+    version_number: int = 1
+    is_active: bool = True
+
+class PattaOCRExtractionCreate(PattaOCRExtractionBase):
+    pass
+
+class PattaOCRExtractionInDB(PattaOCRExtractionBase):
+    id: UUID
+    created_at: datetime
+
+class PattaOCRExtraction(PattaOCRExtractionInDB):
+    pass
+
+# File upload schemas
+class FileUploadResponse(BaseModel):
+    file_id: str
+    file_url: str
+    file_size: int
+    mime_type: str
+    upload_timestamp: datetime
+
+# Bulk processing schemas
+class BulkProcessingRequest(BaseModel):
+    file_urls: List[str]
+    default_language: OCRLanguage = OCRLanguage.ENGLISH
+    processing_mode: OCRProcessingMode = OCRProcessingMode.DOCUMENT
+    auto_validate: bool = False
+
+class BulkProcessingResponse(BaseModel):
+    job_id: str
+    total_files: int
+    estimated_completion_time: int  # in minutes
+    status: str

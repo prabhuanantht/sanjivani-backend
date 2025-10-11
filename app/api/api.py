@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.endpoints import auth, users, fra_atlas, schemes, resources, feedback, llm, decision_support
+from app.api.endpoints import auth, users, fra_atlas, schemes, resources, feedback, llm, decision_support, patta
 
 api_router = APIRouter()
 
@@ -13,3 +13,4 @@ api_router.include_router(resources.router, prefix="/resources", tags=["resource
 api_router.include_router(feedback.router, prefix="/feedback", tags=["feedback"])
 api_router.include_router(llm.router, prefix="/llm", tags=["llm"])
 api_router.include_router(decision_support.router, prefix="/decision-support", tags=["decision_support"])
+api_router.include_router(patta.router, prefix="/patta", tags=["patta_processing"])
