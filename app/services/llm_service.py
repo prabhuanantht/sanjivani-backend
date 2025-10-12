@@ -11,15 +11,8 @@ class LLMService:
     def __init__(self):
         """Initialize the LLM service with Gemini configuration"""
         try:
-            # List available models to debug
-            models = genai.list_models()
-            print("Available Gemini models:")
-            for model in models:
-                print(f"- {model.name}")
-            
-            # Try using a more specific model name format
             self.model = genai.GenerativeModel('models/gemini-2.0-flash')
-            print(f"Successfully initialized model: models/gemini-2.0-flash")
+            print("Successfully initialized model: models/gemini-2.0-flash")
                 
         except Exception as e:
             print(f"Failed to initialize Gemini model: {str(e)}")
