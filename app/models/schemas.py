@@ -479,3 +479,64 @@ class BulkProcessingResponse(BaseModel):
     total_files: int
     estimated_completion_time: int  # in minutes
     status: str
+
+# Insights and Analytics schemas
+class MonthlyStatistic(BaseModel):
+    state: str
+    district: Optional[str] = None
+    month: int = Field(..., ge=1, le=12)
+    year: int
+    claims_submitted: int = 0
+    claims_verified: int = 0
+    claims_granted: int = 0
+    claims_rejected: int = 0
+    avg_processing_days: Optional[float] = None
+
+class DistrictPerformance(BaseModel):
+    state: str
+    district: str
+    month: int = Field(..., ge=1, le=12)
+    year: int
+    efficiency_score: Optional[float] = Field(None, ge=0, le=100)
+    improvement_percentage: Optional[float] = None
+    total_villages: int
+    villages_covered: int
+    coverage_percentage: Optional[float] = Field(None, ge=0, le=100)
+    claims_processed: int = 0
+
+class StateGeoData(BaseModel):
+    state_name: str
+    state_code: str
+    geojson: Dict[str, Any]
+    total_claims: int = 0
+    verified_claims: int = 0
+    granted_claims: int = 0
+    coverage_percentage: Optional[float] = Field(None, ge=0, le=100)
+
+class KPIResponse(BaseModel):
+    total_submitted: int
+    total_verified: int
+    total_granted: int
+    avg_turnaround_days: float
+    submitted_change_pct: float
+    verified_change_pct: float
+    granted_change_pct: float
+    turnaround_change_pct: float
+
+class MonthlyTrendData(BaseModel):
+    month: str
+    submitted: int
+    verified: int
+    granted: int
+
+class StateComparisonData(BaseModel):
+    state: str
+    submitted: int
+    verified: int
+    granted: int
+    efficiency: float
+
+class TopDistrictData(BaseModel):
+    district: str
+    improvement: str
+    claims: int
